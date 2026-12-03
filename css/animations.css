@@ -1,0 +1,98 @@
+/* ==========================================================================
+   animations.css: entrance, scroll-reveal and ambient motion.
+   Everything is gated behind .js (set in <head>) so the page is fully
+   visible without JavaScript, and disabled for prefers-reduced-motion.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* ---- Page entrance (hero) ---- */
+  .js .enter {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(6px);
+    animation: enter .9s var(--ease-out) forwards;
+    animation-delay: calc(var(--d, 0) * 90ms + 80ms);
+  }
+  @keyframes enter {
+    to { opacity: 1; transform: none; filter: blur(0); }
+  }
+
+  /* ---- Scroll reveal ---- */
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity .8s var(--ease-out), transform .8s var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .js .reveal.is-visible { opacity: 1; transform: none; }
+
+  /* Fallback if scripts never initialise */
+  .js.no-anim .reveal,
+  .js.no-anim .enter { opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; }
+
+  /* ---- Data bars grow in when their case is revealed ---- */
+  .js .reveal .viz-fill,
+  .js .reveal .budget-seg {
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 1.2s var(--ease-out) .35s;
+  }
+  .js .reveal .budget-seg.seg-google { transition-delay: .55s; }
+  .js .reveal .viz-row + .viz-row .viz-fill { transition-delay: .5s; }
+  .js .reveal.is-visible .viz-fill,
+  .js .reveal.is-visible .budget-seg { transform: scaleX(1); }
+
+  .js .reveal .dots span {
+    opacity: 0;
+    transform: scale(.4);
+    transition: opacity .4s ease, transform .5s var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 45ms + 300ms);
+  }
+  .js .reveal.is-visible .dots span { opacity: 1; transform: none; }
+
+  /* ---- Ambient hero motion ---- */
+  .hero-glow { animation: glow-drift 14s var(--ease-in-out) infinite alternate; }
+  @keyframes glow-drift {
+    0%   { transform: translateX(-50%) translateY(0) scale(1); opacity: .9; }
+    100% { transform: translateX(-46%) translateY(30px) scale(1.06); opacity: 1; }
+  }
+
+  .hero-badge .dot { animation: pulse 2.6s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+    50%      { box-shadow: 0 0 0 7px transparent; }
+  }
+
+  .stack-card { animation: float 7s ease-in-out infinite; }
+  .stack-card:nth-child(2) { animation-delay: -2.3s; }
+  .stack-card:nth-child(3) { animation-delay: -4.6s; }
+  .stack-card:hover { animation-play-state: paused; }
+  @keyframes float {
+    0%, 100% { translate: 0 0; }
+    50%      { translate: 0 -5px; }
+  }
+
+  /* ---- Mobile menu ---- */
+  .nav-links { transition: opacity .3s ease, transform .35s var(--ease-out), visibility .3s; }
+
+  /* ---- Lightbox ---- */
+  .lightbox[open] { animation: lb-in .35s var(--ease-out); }
+  .lightbox[open]::backdrop { animation: fade-in .3s ease; }
+  @keyframes lb-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+  @keyframes fade-in { from { opacity: 0; } }
+
+  /* Counter number: subtle settle */
+  [data-counter].is-done { animation: settle .5s var(--ease-out); }
+  @keyframes settle { 50% { text-shadow: 0 0 24px var(--glow); } }
+}
+
+/* Reduced motion: no transforms, instant states */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
